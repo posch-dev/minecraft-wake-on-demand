@@ -1,0 +1,80 @@
+watcher:
+  listen_address: "0.0.0.0"
+  listen_port: 25565
+  allowed_hostnames: []
+  rate_limit:
+    enabled: true
+    max_per_minute: 30
+
+servers:
+  - name: "server"
+    mac: "AA:BB:CC:DD:EE:FF"
+    ip: "192.168.1.50"
+    mc_port: 25565
+    container_name: "minecraft"
+    power_watts: 0
+    ssh:
+      user: "your-username"
+      port: 22
+      key_path: ""
+      strict_host_key: "accept-new"
+      known_hosts: ""
+    wol:
+      mode: "broadcast"
+      broadcast_address: ""
+    timeouts:
+      boot: 90
+      mc_ready: 30
+      boot_cooldown: 10
+      boot_failure_backoff: 60
+      boot_max_backoff: 900
+    motd:
+      max_players: 10
+    look:
+      icon: ""
+      badge: "symbols"
+      badge_online_dot: false
+      badge_corner: "bottom-right"
+      motd_mode: "per-state"
+    sleep:
+      enabled: true
+      mode: "stop"
+      idle_minutes: 10
+      wait_for_backup: true
+    disk:
+      min_percent: 10
+      min_gb: 5
+    schedules: []
+    wake_list: []
+    wake_blacklist: []
+
+duckdns:
+  enabled: false
+  domain: "example"
+  token: "your-duckdns-token"
+  update_interval_hours: 6
+
+webhooks: []
+
+transfer:
+  host: "example.duckdns.org"
+  port: 25566
+  local_networks: []
+
+update:
+  auto: true
+  repo: posch-dev/minecraft-wake-on-demand
+
+control:
+  socket: ""
+
+log:
+  file: ""
+  max_size_mb: 10
+  keep: 3
+  level: info
+
+web:
+  port: 28565
+  reachable_from: lan
+  require_password: true

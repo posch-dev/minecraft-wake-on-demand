@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/McWod.Core/McWod.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/McWod.Core.Tests/McWod.Core.Tests.csproj" />
+  </Folder>
+</Solution>
