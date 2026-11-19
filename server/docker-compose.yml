@@ -1,0 +1,47 @@
+services:
+  minecraft:
+    image: itzg/minecraft-server:${MC_IMAGE_TAG:-2026.11.0-java25}
+    container_name: "${MC_CONTAINER:-minecraft}"
+    restart: "no"
+    stop_grace_period: 300s
+    tty: true
+    stdin_open: true
+    ports:
+      - "25565:25565"
+    environment:
+      EULA: "TRUE"
+      UID: "${MC_UID:-1000}"
+      GID: "${MC_GID:-1000}"
+      ENABLE_RCON: "TRUE"
+      RCON_PASSWORD: "${RCON_PASSWORD:?set RCON_PASSWORD in server/.env}"
+      TYPE: "${MC_TYPE:-PAPER}"
+      VERSION: "${MC_VERSION:?set MC_VERSION in server/.env}"
+      MEMORY: "${MC_MEMORY:-4G}"
+      LEVEL: "${MC_LEVEL:-world}"
+      ENABLE_AUTOPAUSE: "false"
+      STOP_DURATION: "290"
+      ENFORCE_SECURE_PROFILE: "${MC_ENFORCE_SECURE_PROFILE:-FALSE}"
+      MODRINTH_PROJECTS: "${MC_MODRINTH_PROJECTS-freedomchat?}"
+      MODRINTH_DOWNLOAD_DEPENDENCIES: "required"
+    volumes:
+      - ./data:/data
+
+  backup:
+    image: itzg/mc-backup:2026.11.1
+    depends_on:
+      - minecraft
+    environment:
+      RCON_HOST: minecraft
+      RCON_PASSWORD: "${RCON_PASSWORD:?set RCON_PASSWORD in server/.env}"
+      BACKUP_NAME: server
+      BACKUP_INTERVAL: "${MC_BACKUP_INTERVAL_HOURS:-6}h"
+      BACKUP_ON_STARTUP: "false"
+      PAUSE_IF_NO_PLAYERS: "${MC_BACKUP_ONLY_IF_PLAYED:-true}"
+      PRUNE_BACKUPS_DAYS: "${MC_BACKUP_KEEP_DAYS:-7}"
+      PRUNE_BACKUPS_COUNT: "${MC_BACKUP_KEEP_COUNT:-0}"
+      INITIAL_DELAY: "120"
+      EXCLUDES: "${MC_BACKUP_EXCLUDES-*.jar,*.tmp,cache,logs,crash-reports,dynmap/web/tiles,bluemap/web/maps}"
+      TAR_COMPRESS_METHOD: "gzip"
+    volumes:
+      - ./data:/data:ro
+      - ./backups:/backups
