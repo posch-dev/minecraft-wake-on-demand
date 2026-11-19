@@ -1,0 +1,40 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{csproj,props,targets,slnx,json,yml,yaml}]
+indent_size = 2
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_sort_system_directives_first = true
+
+# StyleCop: off are this. prefix, _field names, usings placement, file headers; the rest stays on
+# this. prefix
+dotnet_diagnostic.SA1101.severity = none
+# _field names
+dotnet_diagnostic.SA1309.severity = none
+# usings placement
+dotnet_diagnostic.SA1200.severity = none
+# file header
+dotnet_diagnostic.SA1633.severity = none
+dotnet_diagnostic.SA1634.severity = none
+dotnet_diagnostic.SA1635.severity = none
+dotnet_diagnostic.SA1636.severity = none
+dotnet_diagnostic.SA1637.severity = none
+dotnet_diagnostic.SA1638.severity = none
+dotnet_diagnostic.SA1639.severity = none
+dotnet_diagnostic.SA1640.severity = none
+dotnet_diagnostic.SA1641.severity = none
+
+[tests/**.cs]
+# no docs in tests
+dotnet_diagnostic.SA1600.severity = none
+# xml analysis off in tests
+dotnet_diagnostic.SA0001.severity = none

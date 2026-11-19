@@ -1,0 +1,15 @@
+bin/
+obj/
+out/
+publish/
+*.user
+.vs/
+.idea/
+.vscode/
+TestResults/
+server/.env
+server/data/
+server/backups/
+artifacts/
+web/node_modules/
+web/dist/
