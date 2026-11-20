@@ -1,0 +1,56 @@
+# install: binary /opt/mcwod/mcwod, config + ssh key in /var/lib/mcwod, user "mcwod"
+# (no caps: McWOD doesn't ping, and 25565 is > 1024)
+[Unit]
+Description=McWOD Minecraft wake-on-demand watcher
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mcwod
+Group=mcwod
+ExecStart=/opt/mcwod/mcwod run
+WorkingDirectory=/var/lib/mcwod
+Environment=MCWOD_CONFIG=/var/lib/mcwod/config.yml
+Environment=MCWOD_CONTROL_SOCKET=/run/mcwod/mcwod.sock
+Restart=always
+RestartSec=5
+
+# /var/lib/mcwod: config, .ssh/ (key + known_hosts, HOME of mcwod, same as for the web setup), .server-version.json (the only writable path)
+StateDirectory=mcwod
+StateDirectoryMode=0700
+# /run/mcwod: control socket, group members (e.g. admin CLI) may connect
+RuntimeDirectory=mcwod
+RuntimeDirectoryMode=0750
+UMask=0077
+
+# no caps, nothing to bind below 1024
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RemoveIPC=true
+# tcp/udp (WoL broadcast, DNS), unix (control socket)
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+
+[Install]
+WantedBy=multi-user.target
