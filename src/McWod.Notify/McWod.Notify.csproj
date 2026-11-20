@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="McWod.Core.Tests" />
+    <ProjectReference Include="..\McWod.Core\McWod.Core.csproj" />
+  </ItemGroup>
+</Project>

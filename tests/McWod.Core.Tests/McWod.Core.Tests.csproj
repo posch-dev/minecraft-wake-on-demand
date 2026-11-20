@@ -16,5 +16,6 @@
     <ProjectReference Include="..\..\src\McWod.Core\McWod.Core.csproj" />
     <ProjectReference Include="..\..\src\McWod.Minecraft\McWod.Minecraft.csproj" />
     <ProjectReference Include="..\..\src\McWod.Remote\McWod.Remote.csproj" />
+    <ProjectReference Include="..\..\src\McWod.Notify\McWod.Notify.csproj" />
   </ItemGroup>
 </Project>

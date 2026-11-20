@@ -3,6 +3,7 @@
     <Project Path="src/McWod.Core/McWod.Core.csproj" />
     <Project Path="src/McWod.Minecraft/McWod.Minecraft.csproj" />
     <Project Path="src/McWod.Remote/McWod.Remote.csproj" />
+    <Project Path="src/McWod.Notify/McWod.Notify.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/McWod.Core.Tests/McWod.Core.Tests.csproj" />
