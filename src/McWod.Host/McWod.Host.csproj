@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\deploy/mcwod.service" LogicalName="mcwod.service" />
+    <EmbeddedResource Include="..\..\deploy/mcwod-helper.sh" LogicalName="mcwod-helper.sh" />
+    <InternalsVisibleTo Include="McWod.Core.Tests" />
+    <ProjectReference Include="..\McWod.Core\McWod.Core.csproj" />
+  </ItemGroup>
+</Project>

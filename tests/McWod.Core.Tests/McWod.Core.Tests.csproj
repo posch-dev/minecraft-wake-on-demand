@@ -13,9 +13,11 @@
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <Using Include="Xunit" />
+    <Using Include="McWod.Core.Tests.Host.Net" />
     <ProjectReference Include="..\..\src\McWod.Core\McWod.Core.csproj" />
     <ProjectReference Include="..\..\src\McWod.Minecraft\McWod.Minecraft.csproj" />
     <ProjectReference Include="..\..\src\McWod.Remote\McWod.Remote.csproj" />
     <ProjectReference Include="..\..\src\McWod.Notify\McWod.Notify.csproj" />
+    <ProjectReference Include="..\..\src\McWod.Host\McWod.Host.csproj" />
   </ItemGroup>
 </Project>
