@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\server/mcwod-wrapper.sh" LogicalName="mcwod-wrapper.sh" />
+    <EmbeddedResource Include="..\..\server/docker-compose.yml" LogicalName="docker-compose.yml" />
+    <InternalsVisibleTo Include="McWod.Core.Tests" />
+    <ProjectReference Include="..\McWod.Core\McWod.Core.csproj" />
+    <PackageReference Include="SSH.NET" />
+  </ItemGroup>
+</Project>
