@@ -5,6 +5,7 @@
     <Project Path="src/McWod.Remote/McWod.Remote.csproj" />
     <Project Path="src/McWod.Notify/McWod.Notify.csproj" />
     <Project Path="src/McWod.Host/McWod.Host.csproj" />
+    <Project Path="src/McWod.Players/McWod.Players.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/McWod.Core.Tests/McWod.Core.Tests.csproj" />
