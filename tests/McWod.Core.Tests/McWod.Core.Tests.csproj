@@ -21,5 +21,6 @@
     <ProjectReference Include="..\..\src\McWod.Host\McWod.Host.csproj" />
     <ProjectReference Include="..\..\src\McWod.Players\McWod.Players.csproj" />
     <ProjectReference Include="..\..\src\McWod.Look\McWod.Look.csproj" />
+    <ProjectReference Include="..\..\src\McWod.Worlds\McWod.Worlds.csproj" />
   </ItemGroup>
 </Project>

@@ -7,6 +7,7 @@
     <Project Path="src/McWod.Host/McWod.Host.csproj" />
     <Project Path="src/McWod.Players/McWod.Players.csproj" />
     <Project Path="src/McWod.Look/McWod.Look.csproj" />
+    <Project Path="src/McWod.Worlds/McWod.Worlds.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/McWod.Core.Tests/McWod.Core.Tests.csproj" />
