@@ -14,6 +14,7 @@
     <PackageReference Include="xunit.runner.visualstudio" />
     <Using Include="Xunit" />
     <Using Include="McWod.Core.Tests.Host.Net" />
+    <Using Include="McWod.Core.Tests.Power.Server" />
     <ProjectReference Include="..\..\src\McWod.Core\McWod.Core.csproj" />
     <ProjectReference Include="..\..\src\McWod.Minecraft\McWod.Minecraft.csproj" />
     <ProjectReference Include="..\..\src\McWod.Remote\McWod.Remote.csproj" />
@@ -22,5 +23,6 @@
     <ProjectReference Include="..\..\src\McWod.Players\McWod.Players.csproj" />
     <ProjectReference Include="..\..\src\McWod.Look\McWod.Look.csproj" />
     <ProjectReference Include="..\..\src\McWod.Worlds\McWod.Worlds.csproj" />
+    <ProjectReference Include="..\..\src\McWod.Power\McWod.Power.csproj" />
   </ItemGroup>
 </Project>
