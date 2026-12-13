@@ -11,8 +11,10 @@
     <Project Path="src/McWod.Power/McWod.Power.csproj" />
     <Project Path="src/McWod.Gate/McWod.Gate.csproj" />
     <Project Path="src/McWod.App/McWod.App.csproj" />
+    <Project Path="src/McWod.Web/McWod.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/McWod.Core.Tests/McWod.Core.Tests.csproj" />
+    <Project Path="tests/McWod.Web.Tests/McWod.Web.Tests.csproj" />
   </Folder>
 </Solution>

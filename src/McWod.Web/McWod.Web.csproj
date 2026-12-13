@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>McWod.Web</RootNamespace>
+    <WebDir>$(MSBuildThisFileDirectory)..\..\web\</WebDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\McWod.App\McWod.App.csproj" />
+    <InternalsVisibleTo Include="McWod.Web.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="placeholder.html" LogicalName="web/index.html" Condition="!Exists('$(WebDir)dist\index.html')" />
+    <EmbeddedResource Include="$(WebDir)dist\**" LogicalName="web/%(RecursiveDir)%(Filename)%(Extension)" Condition="Exists('$(WebDir)dist\index.html')" />
+  </ItemGroup>
+  <!-- publish builds the frontend fresh unless WebUiPrebuilt (docker cross build has no Node); build/test stay without Node -->
+  <Target Name="BuildWebUi" BeforeTargets="PrepareForBuild" Condition="'$(_IsPublishing)' == 'true' And Exists('$(WebDir)package.json')">
+    <Exec Command="npm ci &amp;&amp; npm run build" WorkingDirectory="$(WebDir)" Condition="'$(WebUiPrebuilt)' != 'true'" />
+    <ItemGroup>
+      <EmbeddedResource Remove="placeholder.html;$(WebDir)dist\**" />
+      <WebDist Include="$(WebDir)dist\**" />
+      <EmbeddedResource Include="@(WebDist)" LogicalName="web/%(WebDist.RecursiveDir)%(WebDist.Filename)%(WebDist.Extension)" />
+    </ItemGroup>
+  </Target>
+</Project>
