@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="McWod.Core.Tests" />
+    <ProjectReference Include="..\McWod.Core\McWod.Core.csproj" />
+    <ProjectReference Include="..\McWod.Gate\McWod.Gate.csproj" />
+    <ProjectReference Include="..\McWod.Host\McWod.Host.csproj" />
+    <ProjectReference Include="..\McWod.Look\McWod.Look.csproj" />
+    <ProjectReference Include="..\McWod.Minecraft\McWod.Minecraft.csproj" />
+    <ProjectReference Include="..\McWod.Notify\McWod.Notify.csproj" />
+    <ProjectReference Include="..\McWod.Players\McWod.Players.csproj" />
+    <ProjectReference Include="..\McWod.Power\McWod.Power.csproj" />
+    <ProjectReference Include="..\McWod.Remote\McWod.Remote.csproj" />
+    <ProjectReference Include="..\McWod.Worlds\McWod.Worlds.csproj" />
+  </ItemGroup>
+</Project>
