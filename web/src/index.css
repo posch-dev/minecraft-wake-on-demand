@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("./fonts/press-start-2p-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+@theme {
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-ground: #14171c;
+  --color-panel: #1d2128;
+  --color-raised: #272c35;
+  --color-edge: #07080a;
+  --color-line: #343b47;
+  --color-ink: #e6e9ee;
+  --color-muted: #8a93a1;
+  --color-grass: #5fb04a;
+  --color-grass-hi: #7bd05a;
+  --color-amber: #e0a43a;
+  --color-blood: #d9534f;
+  --color-sky: #5b9bd5;
+  --color-violet: #b99af2;
+  --color-on-solid: #000000;
+  --color-scrim: rgb(0 0 0 / 0.6);
+
+  --spacing-edge: 3px;
+}
+
+:root {
+  /* the usable screen; src/lib/viewport.ts narrows it while the phone keyboard is open */
+  --app-h: 100dvh;
+  --app-top: 0px;
+  /* notch and home bar; one place so they can be faked in a test */
+  --safe-t: env(safe-area-inset-top);
+  --safe-r: env(safe-area-inset-right);
+  --safe-b: env(safe-area-inset-bottom);
+  --safe-l: env(safe-area-inset-left);
+  --bevel-hi: rgb(255 255 255 / 0.07);
+  --bevel-lo: rgb(0 0 0 / 0.3);
+  /* what a control shows: switched on, switched off, its text; a setting row turns them orange */
+  --on: var(--color-grass);
+  --off: var(--color-muted);
+  --value: var(--color-ink);
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+  #root {
+    position: fixed;
+    inset-inline: 0;
+    top: var(--app-top);
+    height: var(--app-h);
+  }
+  body {
+    @apply bg-ground font-sans text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-sky);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* block edge: hard black rim, light top-left / dark bottom-right bevel, no rounding */
+  .edge {
+    border: var(--spacing-edge) solid var(--color-edge);
+    box-shadow:
+      inset 3px 3px 0 var(--bevel-hi),
+      inset -3px -3px 0 var(--bevel-lo);
+  }
+  .edge-pressed {
+    box-shadow:
+      inset 3px 3px 0 var(--bevel-lo),
+      inset -3px -3px 0 var(--bevel-hi);
+  }
+  /* side padding of the page columns: at least --pad, at least the notch; from md the sidebar owns the left edge. --ml/--mr let a full-bleed bar reach out */
+  .pad-x {
+    --pad: 1rem;
+    --ml: max(var(--pad), var(--safe-l));
+    --mr: max(var(--pad), var(--safe-r));
+    padding-inline: var(--ml) var(--mr);
+  }
+  @media (min-width: 40rem) {
+    .pad-x {
+      --pad: 1.5rem;
+    }
+  }
+  @media (min-width: 48rem) {
+    .pad-x {
+      --ml: var(--pad);
+    }
+  }
+  .heading-pixel {
+    @apply font-pixel uppercase leading-relaxed tracking-wide;
+  }
+}
