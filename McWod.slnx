@@ -11,6 +11,7 @@
     <Project Path="src/McWod.Power/McWod.Power.csproj" />
     <Project Path="src/McWod.Gate/McWod.Gate.csproj" />
     <Project Path="src/McWod.App/McWod.App.csproj" />
+    <Project Path="src/McWod/McWod.csproj" />
     <Project Path="src/McWod.Web/McWod.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">

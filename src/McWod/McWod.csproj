@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>mcwod</AssemblyName>
+    <RootNamespace>McWod</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\McWod.App\McWod.App.csproj" />
+    <ProjectReference Include="..\McWod.Gate\McWod.Gate.csproj" />
+    <ProjectReference Include="..\McWod.Web\McWod.Web.csproj" />
+  </ItemGroup>
+</Project>
