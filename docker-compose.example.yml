@@ -1,0 +1,10 @@
+services:
+  mcwod:
+    image: ghcr.io/posch-dev/minecraft-wake-on-demand:latest
+    container_name: mcwod
+    network_mode: host
+    user: "1000:1000"
+    restart: unless-stopped
+    volumes:
+      - ./data:/config
+      - /etc/localtime:/etc/localtime:ro
