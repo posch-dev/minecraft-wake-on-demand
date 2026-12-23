@@ -59,7 +59,7 @@ public sealed class ModrinthClient
     /// <exception cref="BackendException">Thrown when Modrinth is unreachable or gave an odd answer.</exception>
     public async Task<List<ModrinthHit>> SearchAsync(string query, string gameVersion, string sort = "relevance", string? category = null, int offset = 0, string[]? loaders = null, CancellationToken ct = default)
     {
-        var kind = loaders is null ? "[\"categories:datapack\"]" : $"[\"project_type:mod\"],[{string.Join(',', loaders.Select(l => $"\"categories:{l}\""))}],[\"server_side:required\",\"server_side:optional\"]";
+        var kind = loaders is null ? "[\"categories:datapack\"]" : $"[\"project_type:mod\",\"project_type:plugin\"],[{string.Join(',', loaders.Select(l => $"\"categories:{l}\""))}],[\"server_side:required\",\"server_side:optional\"]";
         var facets = $"[{kind},[\"versions:{gameVersion}\"]" + (category is null ? "]" : $",[\"categories:{category}\"]]");
         var path = string.Create(CultureInfo.InvariantCulture, $"/search?limit={PageSize}&offset={offset}&index={sort}&query={Uri.EscapeDataString(query)}&facets={Uri.EscapeDataString(facets)}");
         var reply = await GetAsync(path, false, ModrinthJsonContext.Default.ModrinthSearchReply, ct).ConfigureAwait(false);

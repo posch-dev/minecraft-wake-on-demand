@@ -81,7 +81,7 @@ public class ModrinthTests
         var (admin, _) = Make(api, new PendingGameplay(null), props: Fabric);
         await admin.Modrinth.BrowseAddonsAsync("x", "w", null, "relevance", null, 0);
         var url = Uri.UnescapeDataString(api.Requests.Single().Url);
-        Assert.Contains("""[["project_type:mod"],["categories:fabric"],["server_side:required","server_side:optional"],["versions:1.21.4"]]""", url, StringComparison.Ordinal);
+        Assert.Contains("""[["project_type:mod","project_type:plugin"],["categories:fabric"],["server_side:required","server_side:optional"],["versions:1.21.4"]]""", url, StringComparison.Ordinal);
     }
 
     [Fact]
