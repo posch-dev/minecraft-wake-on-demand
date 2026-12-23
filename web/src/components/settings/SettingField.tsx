@@ -11,6 +11,7 @@ import { ChoiceCards } from "@/components/ui/choice-cards";
 import { Dropdown } from "@/components/ui/dropdown";
 import { NumberSlider } from "@/components/ui/number-slider";
 import { rangeHint } from "@/lib/rangeHint";
+import { Suffix } from "@/components/ui/suffix";
 import { Switch } from "@/components/ui/switch";
 import { choiceIcons } from "@/lib/choiceIcons";
 import { cn } from "@/lib/cn";
@@ -77,8 +78,9 @@ function NumberControl({ field, id, value, disabled, invalid, onChange }: Contro
 
 function TextControl({ field, id, value, disabled, onChange }: ControlProps) {
   const [editing, setEditing] = useState(false);
-  const input = <input id={id} type={field.secret ? "password" : "text"} autoComplete="off" aria-label={field.label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className={cn(box, "h-12 w-full px-3 font-mono text-base placeholder:text-muted disabled:cursor-not-allowed")} />;
-  if (!field.id.startsWith("motd-")) return input;
+  const suffix = field.id === "duck-domain" ? ".duckdns.org" : undefined;
+  const input = <input id={id} type={field.secret ? "password" : "text"} autoComplete="off" aria-label={field.label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className={cn(box, "h-12 w-full px-3 font-mono text-base placeholder:text-muted disabled:cursor-not-allowed", suffix && "pr-34")} />;
+  if (!field.id.startsWith("motd-")) return <Suffix text={suffix}>{input}</Suffix>;
   return (
     <div className="flex gap-2">
       {input}

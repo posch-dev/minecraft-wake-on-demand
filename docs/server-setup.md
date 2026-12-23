@@ -75,4 +75,4 @@ Finish the setup first and stop your old server. Then copy the world folder, and
 
 ### Proxy or Transfer
 
-By default all players go through McWOD (**Proxy**). With **Transfer**, players connect straight to the server PC once it is awake. It needs Minecraft 1.20.5 or newer and a second forwarded port: TCP 25566 to port 25565 of the server PC. In the web UI, enter your public address as **Public host** on the McWOD page, then choose **Transfer** in the game settings of a world.
+By default all players go through McWOD (**Proxy**). With **Transfer**, players connect straight to the server PC once it is awake. It needs Minecraft 1.20.5 or newer and a second forwarded port: TCP 25566 to port 25565 of the server PC. In the web UI, enter your public address as **Public host** under **Domain** on the McWOD page, then choose **Transfer** in the game settings of a world.

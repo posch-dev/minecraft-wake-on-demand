@@ -27,6 +27,15 @@ it("says the highest value for a typed number without slider", async () => {
   expect(await mount()).toContain("Highest is 65535.");
 });
 
+it("shows the fixed end of a DuckDNS name", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const root = createRoot(document.body.appendChild(document.createElement("div")));
+  act(() => root.render(<SettingField field={{ id: "duck-domain", label: "Subdomain", value: "example", group: "domain", kind: "text", restart: true }} value="example" locked={null} onChange={() => {}} />));
+  expect(document.body.textContent).toContain(".duckdns.org");
+  act(() => root.unmount());
+  document.body.replaceChildren();
+});
+
 it("shows no range hint next to an own error", async () => {
   expect(await mount("Port is taken")).not.toContain("Highest is");
 });

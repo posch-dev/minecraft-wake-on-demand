@@ -60,10 +60,10 @@ public sealed class McwodForm : SettingsForm
         Str("duck-domain", new Setting<string>("Subdomain", cfg.DuckDns.Domain) { NeedsRestart = true }, (c, v) => c.DuckDns.Domain = v, ("duckdns", DuckOff));
         Str("duck-token", new Setting<string>("Token", cfg.DuckDns.Token, v => v.Length == 0 ? v : "hidden") { NeedsRestart = true }, (c, v) => c.DuckDns.Token = v, ("duckdns", DuckOff), secret: true);
         Num("duck-hours", new NumberSetting("Update every (h)", cfg.DuckDns.UpdateIntervalHours, 1, 168) { NeedsRestart = true }, (c, v) => c.DuckDns.UpdateIntervalHours = v, ("duckdns", DuckOff));
+        Str("transfer-host", new Setting<string>("Public host", cfg.Transfer.Host) { Note = "only for Transfer: the full name players from outside get sent to, e.g. example.duckdns.org" }, (c, v) => c.Transfer.Host = v);
+        Num("transfer-port", new NumberSetting("Public port", cfg.Transfer.Port, 1, 65535) { Note = "only for Transfer: the port your router forwards to the server PC" }, (c, v) => c.Transfer.Port = v);
 
         Begin("transfer", "Transfer");
-        Str("transfer-host", new Setting<string>("Public host", cfg.Transfer.Host), (c, v) => c.Transfer.Host = v);
-        Num("transfer-port", new NumberSetting("Public port", cfg.Transfer.Port, 1, 65535), (c, v) => c.Transfer.Port = v);
         List("transfer-nets", new Setting<string>("Local networks", string.Join(", ", cfg.Transfer.LocalNetworks)) { NeedsRestart = true, Note = "CIDR, empty = private IPs" }, c => c.Transfer.LocalNetworks);
 
         Begin("log", "Log");
