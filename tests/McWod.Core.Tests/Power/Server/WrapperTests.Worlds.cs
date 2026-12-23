@@ -151,6 +151,61 @@ public sealed partial class WrapperTests
         Assert.Equal(before, Directory.GetFiles(Path.Combine(dir, "world-backups"), "a-*").Length);
     }
 
+    [Fact]
+    public void RenameMovesTheWorldWithAllThatBelongsToIt()
+    {
+        World("old");
+        var w = Env("MC_BACKEND=compose\nMC_DATA_DIR=" + Data + "\n");
+        Assert.Equal(0, Run("world-create a", "false", w).Code);
+        World("a");
+        World("a_nether");
+        Directory.CreateDirectory(Path.Combine(Data, "mods"));
+        ps = "running";
+        Assert.Contains("stop the server", Run("world-rename a b", "true", w).Err, StringComparison.Ordinal);
+        ps = string.Empty;
+
+        Assert.Equal(0, Run("world-rename a b", "false", w).Code);
+        Assert.True(File.Exists(Path.Combine(Data, "b", "level.dat")));
+        Assert.True(Directory.Exists(Path.Combine(Data, "b_nether")));
+        Assert.False(Directory.Exists(Path.Combine(Data, "a")));
+        Assert.True(Directory.Exists(Path.Combine(Data, "mods")));
+        Assert.Equal("b", File.ReadAllText(Path.Combine(Data, ".mcwod-worlds", ".owner")).Trim());
+        Assert.Contains("level-name=b\n", File.ReadAllText(Path.Combine(Data, "server.properties")), StringComparison.Ordinal);
+        Assert.Contains("MC_LEVEL=b\n", File.ReadAllText(Path.Combine(dir, ".env")), StringComparison.Ordinal);
+        Assert.Equal(["+ b", "- a"], Made);
+
+        // parked mods go along too
+        Assert.Equal(0, Run("world-select old", "false", w).Code);
+        Assert.Equal(0, Run("world-rename b c", "false", w).Code);
+        Assert.True(Directory.Exists(Path.Combine(Data, ".mcwod-worlds", "c", "mods")));
+        Assert.Contains("level-name=old\n", File.ReadAllText(Path.Combine(Data, "server.properties")), StringComparison.Ordinal);
+        Assert.Equal(0, Run("start", "false", w).Code);
+    }
+
+    [Theory]
+    [InlineData("b", "exists")]
+    [InlineData("d", "exists")]
+    [InlineData("mods", "server folder")]
+    [InlineData("b_nether", "dimension")]
+    [InlineData("../x", "bad world name")]
+    public void RenameTakesNoUsedOrBadName(string name, string error)
+    {
+        World("a");
+        World("b");
+        World("d_nether");
+        Assert.Contains(error, Run("world-rename a " + name, "false").Err, StringComparison.Ordinal);
+        Assert.True(File.Exists(Path.Combine(Data, "a", "level.dat")));
+    }
+
+    [Fact]
+    public void RenameWorksBeforeTheFirstStart()
+    {
+        World("old");
+        Assert.Equal(0, Run("world-create fresh", "false").Code);
+        Assert.Equal(0, Run("world-rename fresh newer", "false").Code);
+        Assert.Contains("world newer 0 0 * new", Run("worlds", "false").Out, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("world-backup")]
     [InlineData("world-delete")]

@@ -44,6 +44,22 @@ internal sealed class PlayerLists(PendingGameplay store)
     }
 
     /// <summary>
+    /// Moves a renamed world with everything saved for it.
+    /// </summary>
+    /// <param name="store">The saved state in gameplay.json.</param>
+    /// <param name="world">The directory name of the world until now.</param>
+    /// <param name="name">The new directory name.</param>
+    public static void Rename(PendingGameplay store, string world, string name)
+    {
+        new WorldLook(store).MoveFiles(world, name);
+        store.RenameWorld(world, name);
+        if (store.All.GetValueOrDefault(WorldKey) == world)
+        {
+            See(store, name);
+        }
+    }
+
+    /// <summary>
     /// Tells whether the list was read once, now or by an older McWOD.
     /// </summary>
     /// <param name="list">The list to use, which is whitelist, ops or bans.</param>

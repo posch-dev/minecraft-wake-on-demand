@@ -32,6 +32,7 @@ export function WorldsCard({
   online,
   now,
   onIcon,
+  onRename,
   onUse,
   onDelete,
   onNew,
@@ -40,6 +41,7 @@ export function WorldsCard({
   online: boolean;
   now: number;
   onIcon: (w: World) => void;
+  onRename: (w: World) => void;
   onUse: (w: World) => void;
   onDelete: (w: World) => void;
   onNew: () => void;
@@ -73,7 +75,12 @@ export function WorldsCard({
                   <Pencil aria-hidden className="size-3.5 text-muted" />
                 </ActionButton>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold">{shownName(w.name)}</span>
+                  <span className="flex items-center gap-1">
+                    <span className="truncate font-bold">{shownName(w.name)}</span>
+                    <ActionButton hint="Rename this world" locked={view.locks.rename} aria-label={"Rename " + shownName(w.name)} className="size-8 shrink-0 px-0" onClick={() => onRename(w)}>
+                      <Pencil aria-hidden className="size-3.5 text-muted" />
+                    </ActionButton>
+                  </span>
                   <span className="flex flex-wrap gap-x-3 text-sm text-muted tabular-nums">
                     {w.is_new ? (
                       <span>new, not started yet</span>

@@ -99,6 +99,34 @@ public sealed class PendingGameplay
     }
 
     /// <summary>
+    /// Moves everything saved for a world to its new name.
+    /// </summary>
+    /// <param name="world">The name of the world until now.</param>
+    /// <param name="name">The new name, whatever was saved under it is dropped.</param>
+    public void RenameWorld(string world, string name)
+    {
+        lock (_lock)
+        {
+            foreach (var p in PerWorld)
+            {
+                var (from, to) = ($"{p}{world}/", $"{p}{name}/");
+                foreach (var stale in _values.Keys.Where(k => k.StartsWith(to, StringComparison.Ordinal)).ToList())
+                {
+                    _values.Remove(stale);
+                }
+
+                foreach (var key in _values.Keys.Where(k => k.StartsWith(from, StringComparison.Ordinal)).ToList())
+                {
+                    _values.Remove(key, out var value);
+                    _values[to + key[from.Length..]] = value!;
+                }
+            }
+
+            Save();
+        }
+    }
+
+    /// <summary>
     /// Drops everything saved for a world: its own settings, pack states, pack origins and symbol.
     /// </summary>
     /// <param name="world">The name of the world.</param>

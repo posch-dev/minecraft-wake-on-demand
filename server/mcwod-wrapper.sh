@@ -1420,6 +1420,41 @@ world-delete)
   esac
   echo "world $1 deleted"
   ;;
+world-rename)
+  need $# 2
+  world_ok "$1"
+  world_ok "$2"
+  case $2 in mods | plugins | config) bad "world name $2 is a server folder" ;; *_nether | *_the_end) bad "world name $2 is taken for a dimension" ;; esac
+  datadir
+  need_world_or_new "$1"
+  stopped
+  for x in $(dims "$2") ".mcwod-worlds/$2"; do
+    [ ! -e "$data/$x" ] || die "$x exists"
+  done
+  mark=$(switch_mark)
+  [ ! -e "$mark" ] || die "the last world switch stopped half-way, pick the world again"
+  mp_init
+  sel=
+  if [ "$1" = "$(level)" ]; then
+    sel=1
+    : >"$mark"
+    (props_kv level-name "$2") || { rm -f "$mark"; exit 1; }
+    [ "$backend" != compose ] || env_set MC_LEVEL "$2"
+  fi
+  # the main dir last: until then the world still counts under its old name
+  for x in _the_end _nether ""; do
+    [ ! -d "$data/$1$x" ] || mv "$data/$1$x" "$data/$2$x"
+  done
+  [ ! -d "$data/.mcwod-worlds/$1" ] || mv "$data/.mcwod-worlds/$1" "$data/.mcwod-worlds/$2"
+  [ "$(mp_owner)" != "$1" ] || mp_own "$2"
+  # "-" keeps the backups under the old name McWOD's
+  if [ "$(made_sign "$1")" = + ]; then
+    made_put + "$2"
+    made_put - "$1"
+  fi
+  [ -z "$sel" ] || rm -f "$mark"
+  echo "world $1 is $2 now"
+  ;;
 datapacks)
   need $# 1
   world_ok "$1"

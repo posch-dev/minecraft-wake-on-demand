@@ -154,6 +154,19 @@ public sealed class GameplayAdmin
     public Task<string> SelectAsync(IReadOnlyList<string> args, string? version, CancellationToken ct = default) => _worlds.SelectAsync(args, version, ct);
 
     /// <summary>
+    /// Renames a world, its settings, look and symbol keep belonging to it.
+    /// </summary>
+    /// <param name="world">The directory name of the world until now.</param>
+    /// <param name="name">The new directory name.</param>
+    /// <param name="version">The server version name, or null to read env.VERSION.</param>
+    /// <param name="ct">The token that cancels the wait, a rename that began goes to its end.</param>
+    /// <returns>
+    /// A task with the wrapper's answer line.
+    /// </returns>
+    /// <exception cref="BackendException">The server runs, the name is bad or taken, or the wrapper failed.</exception>
+    public Task<string> RenameAsync(string world, string name, string? version, CancellationToken ct = default) => _worlds.RenameAsync(world, name, version, ct);
+
+    /// <summary>
     /// Creates and selects a world. It starts with the game's defaults plus its hardcore flag and the given settings, checked for the version it gets.
     /// </summary>
     /// <param name="args">The world name, the seed if wanted, then setting=value words of <see cref="Gameplay.WorldKeys"/>, mc-version= and mc-type=.</param>

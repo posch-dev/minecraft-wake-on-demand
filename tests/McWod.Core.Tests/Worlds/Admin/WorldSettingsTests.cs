@@ -257,6 +257,21 @@ public class WorldSettingsTests
     }
 
     [Fact]
+    public async Task RenamedWorldKeepsItsSettings()
+    {
+        var server = new WorldServerFake("Gronkh", "Notch");
+        var admin = server.Admin();
+        await admin.Gameplay.SetAsync("accepts-transfers", "true", V, false);
+
+        await admin.Gameplay.RenameAsync("Gronkh", "Dner", V);
+
+        Assert.True(admin.Gameplay.Transfers("Dner", V));
+        Assert.False(admin.Gameplay.Transfers("Gronkh", V));
+        await Assert.ThrowsAsync<BackendException>(() => admin.Gameplay.RenameAsync("Gronkh", "Zombey", V));
+        await Assert.ThrowsAsync<BackendException>(() => admin.Gameplay.RenameAsync("Dner", "a b", V));
+    }
+
+    [Fact]
     public async Task TransferIsPerWorldNeedsTheVersionAndAHost()
     {
         var server = new WorldServerFake("Gronkh", "Notch");

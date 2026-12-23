@@ -97,6 +97,10 @@ internal sealed class WorldServerFake : FakeSshRunner
             case "whitelist" or "ops" or "bans" when words.Length > 2:
                 InGame(words[0], words[1] == "add", words[2], words.Length > 3 ? string.Join(' ', words.Skip(3)) : null);
                 break;
+            case "world-rename":
+                Worlds[Worlds.IndexOf(words[1])] = words[2];
+                Props["level-name"] = Props["level-name"] == words[1] ? words[2] : Props["level-name"];
+                break;
             case "world-delete":
                 Worlds.Remove(words[1]);
                 break;

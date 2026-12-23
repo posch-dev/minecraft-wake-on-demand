@@ -55,6 +55,8 @@ internal sealed class WorldCommands(ServerInstance server, ServerAdmin admin)
                 return TextReply.Of(await server.RestoreAsync(() => admin.ChangeAsync(cmd, args, ct), ct).ConfigureAwait(false));
             case "world-select":
                 return TextReply.Of(await server.RestoreAsync(() => admin.Gameplay.SelectAsync(args, Version, ct), ct).ConfigureAwait(false));
+            case "world-rename" when args.Length == 2:
+                return TextReply.Of(await server.RestoreAsync(() => RenameAsync(args[0], args[1], ct), ct).ConfigureAwait(false));
             case "world-create":
                 var (created, symbol) = NewWorld.SplitItem(args);
                 if (symbol is not null && created.Length > 0)
@@ -67,5 +69,16 @@ internal sealed class WorldCommands(ServerInstance server, ServerAdmin admin)
             default:
                 return null;
         }
+    }
+
+    // a script from before 1.0.1 cannot rename, else it would stay old until the next start
+    private async Task<string> RenameAsync(string world, string name, CancellationToken ct)
+    {
+        if (admin.Wrapper is { } wrapper)
+        {
+            await wrapper.RunAsync(ct).ConfigureAwait(false);
+        }
+
+        return await admin.Gameplay.RenameAsync(world, name, Version, ct).ConfigureAwait(false);
     }
 }

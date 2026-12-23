@@ -84,7 +84,7 @@ public sealed partial class AdminShell
     /// </summary>
     public static HashSet<string> ChangeVerbs { get; } = new(StringComparer.Ordinal)
     {
-        "world-create", "world-select", "world-backup", "world-restore", "world-restore-auto", "world-delete",
+        "world-create", "world-select", "world-backup", "world-restore", "world-restore-auto", "world-delete", "world-rename",
         "set-version", "set-type", "set-ram", "set-chat-reports", "end-set", "proxy-protocol", "props-set", "whitelist", "ops", "bans",
         "datapack-add", "datapack-modrinth", "datapack-remove", "mp-modrinth", "mp-remove", "backup-set",
     };
@@ -269,6 +269,10 @@ public sealed partial class AdminShell
         {
             // world gone, so are its saved rules, lists and pack states
             PlayerLists.Delete(Pending, args[0]);
+        }
+        else if (verb == "world-rename")
+        {
+            PlayerLists.Rename(Pending, args[0], args[1]);
         }
 
         // a made or restored world means the next start may go; after a delete the next read tells

@@ -38,6 +38,7 @@ internal static class WorldsApi
         app.MapPost("/api/worlds/use", c => UseAsync(c, handle));
         app.MapPost("/api/worlds/new", c => CreateAsync(c, handle, dataDir, versions));
         app.MapGet("/api/worlds/new-fields", c => FieldsAsync(c, handle));
+        app.MapPost("/api/worlds/rename", c => RenameAsync(c, handle));
         app.MapPost("/api/worlds/delete", c => DeleteAsync(c, handle));
         PacksApi.Map(app, handle);
     }
@@ -109,7 +110,7 @@ internal static class WorldsApi
         var locks = new Dictionary<string, string>();
         if (Locks.StoppedAndIdle(status) is { } why)
         {
-            locks["use"] = locks["new"] = locks["delete"] = why;
+            locks["use"] = locks["new"] = locks["rename"] = locks["delete"] = why;
         }
         else if (worlds.Length < 2)
         {
@@ -303,6 +304,16 @@ internal static class WorldsApi
         : !ItemPictures.Usable(dataDir).Any(i => i.Id == item) ? "Unknown item."
         : worlds.FirstOrDefault(w => w.Item == item) is { } other ? $"That item is taken by {WorldName.Shown(other.Name)}."
         : null;
+
+    private static async Task RenameAsync(HttpContext c, ControlHandler handle)
+    {
+        if (await Respond.Body(c, WebJsonContext.Default.WorldRenameRequest).ConfigureAwait(false) is not { } body || await LockedAsync(c, Locks.StoppedAndIdle(await StatusAsync(c, handle).ConfigureAwait(false))).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        await RunAsync(c, handle, "world-rename", body.Name, body.To).ConfigureAwait(false);
+    }
 
     // the active world never goes, that is the one the server loads
     private static async Task DeleteAsync(HttpContext c, ControlHandler handle)

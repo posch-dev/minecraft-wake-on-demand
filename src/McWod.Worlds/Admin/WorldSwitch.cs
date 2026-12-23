@@ -64,6 +64,32 @@ internal sealed partial class WorldSwitch
     }
 
     /// <summary>
+    /// Renames a world with everything saved for it.
+    /// </summary>
+    /// <param name="world">The directory name of the world until now.</param>
+    /// <param name="name">The new directory name.</param>
+    /// <param name="version">The server version name, or null to read it from env.VERSION.</param>
+    /// <param name="ct">The token that cancels the wait, a rename that began goes to its end.</param>
+    /// <returns>
+    /// A task with the wrapper's answer line.
+    /// </returns>
+    /// <exception cref="BackendException">Thrown when the server runs, the name is bad or taken, or the wrapper failed.</exception>
+    internal Task<string> RenameAsync(string world, string name, string? version, CancellationToken ct)
+    {
+        AdminShell.CheckWorld(name);
+        return _state.LockedAsync(
+            version,
+            w =>
+            {
+                GameplayState.CheckWorld(w, world);
+
+                // no cancel here: the folder would have the new name and the settings the old one
+                return _state.Shell.ChangeAsync("world-rename", [world, name], CancellationToken.None);
+            },
+            ct);
+    }
+
+    /// <summary>
     /// Creates and selects a world with the given settings.
     /// </summary>
     /// <param name="args">The world name, the seed if wanted, then setting=value words.</param>

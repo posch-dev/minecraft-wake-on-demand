@@ -41,6 +41,28 @@ public sealed class WorldLookTests
     }
 
     [Fact]
+    public void RenamedWorldKeepsAllThatIsSavedForIt()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        var file = Path.Combine(dir.FullName, "look-icon-asleep-446e6572.png");
+        File.WriteAllBytes(file, [1]);
+        var store = new PendingGameplay(null);
+        var worlds = new WorldLook(store);
+        worlds.Set("Dner", "icon-asleep", file);
+        store.Set(("own:Dner/hardcore", "true"), ("own:Dner2/hardcore", "false"), ("item:Dner/", "stone"), ("own:Notch/pvp", "false"));
+        PlayerLists.See(store, "Dner");
+
+        PlayerLists.Rename(store, "Dner", "Notch");
+
+        var moved = Path.Combine(dir.FullName, "look-icon-asleep-4e6f746368.png");
+        Assert.True(File.Exists(moved));
+        Assert.Equal(moved, worlds.Own("Notch", "icon-asleep"));
+        Assert.Equal(["item:Notch/", "known:world", "look:Notch/icon-asleep", "own:Dner2/hardcore", "own:Notch/hardcore"], store.All.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal("Notch", store.All["known:world"]);
+        dir.Delete(true);
+    }
+
+    [Fact]
     public void DeletedWorldLosesItsLook()
     {
         var store = new PendingGameplay(null);

@@ -744,6 +744,17 @@ public sealed partial class WebHostTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task RenameSendsBothNamesToTheCore()
+    {
+        var csrf = await LoginAsync();
+
+        using var ok = await PostAsync("/api/worlds/rename", new { name = "Notchland", to = "Dnerland" }, csrf);
+
+        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+        Assert.Contains("world-rename Notchland Dnerland", sent);
+    }
+
+    [Fact]
     public async Task ModrinthBrowseDefaultsToPopularAndPassesPaging()
     {
         await LoginAsync();

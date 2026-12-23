@@ -1,6 +1,7 @@
 using System.Text.Json;
 using McWod.App.Control;
 using McWod.Remote.Ssh;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace McWod.Core.Tests.App.Control;
 
@@ -30,6 +31,21 @@ public sealed class WorldCommandsTests : ControlServerTestBase
             await w.WriteLineAsync(cmd);
             Assert.Contains("modrinth", await r.ReadLineAsync(), StringComparison.Ordinal);
         }
+    }
+
+    [Fact]
+    public async Task RenameRenewsAnOldScriptFirst()
+    {
+        Net.Status = null;
+        Net.HostUp = true;
+        await Instance.RefreshAsync();
+        Ssh.Answers["props-get"] = new SshResult(0, "level-name=w\nworlds=w\n");
+        Ssh.Answers["version"] = new SshResult(0, "1.0.0");
+        Admin.Wrapper = new WrapperSync(Ssh, "1.0.1", NullLogger.Instance);
+        var reply = await Control.HandleAsync("world-rename", ["w", "notchland"], default);
+        Assert.True(reply.Ok, reply.Error);
+        var sent = Ssh.Sent.ToList();
+        Assert.InRange(sent.IndexOf("self-update 1.0.1"), 0, sent.IndexOf("world-rename w notchland") - 1);
     }
 
     [Fact]

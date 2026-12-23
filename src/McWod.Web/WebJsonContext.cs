@@ -54,6 +54,7 @@ namespace McWod.Web;
 [JsonSerializable(typeof(WorldRequest))]
 [JsonSerializable(typeof(WorldItemsView))]
 [JsonSerializable(typeof(WorldItemRequest))]
+[JsonSerializable(typeof(WorldRenameRequest))]
 [JsonSerializable(typeof(NewWorldRequest))]
 [JsonSerializable(typeof(PackRequest))]
 [JsonSerializable(typeof(McWod.Worlds.Modrinth.ModrinthHit[]))]
