@@ -163,17 +163,18 @@ export function Players() {
             })}
           </ul>
         )}
-        <form onSubmit={add} className="mt-4 flex items-end gap-2">
+        <form onSubmit={add} className="mt-4 flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <TextField label="Add a name" placeholder="Name" value={adding} onChange={(e) => setAdding(e.target.value)} maxLength={16} error={adding === "" || validName(adding) ? undefined : "1-16 letters, digits or _"} />
+            <TextField label="Add or ban a player" placeholder="Player name" value={adding} onChange={(e) => setAdding(e.target.value)} maxLength={16} error={adding === "" || validName(adding) ? undefined : "1-16 letters, digits or _"} />
           </div>
-          <Button type="submit" disabled={!validName(adding)} className="mb-px h-12">
+          {/* mt-7 = label height, so an error under the field moves nothing */}
+          <Button type="submit" disabled={!validName(adding)} className="mt-7 h-12">
             Add
           </Button>
+          <Button kind="danger" disabled={!validName(adding)} className="mt-7 h-12" onClick={() => setBanning({ name: adding })}>
+            Ban
+          </Button>
         </form>
-        <Button kind="danger" className="mt-3" onClick={() => setBanning({ name: "" })}>
-          Ban...
-        </Button>
       </Card>
       <PlayerStats />
       <Confirm ask={ask} onClose={() => setAsk(null)} />
@@ -185,6 +186,7 @@ export function Players() {
           onClose={() => setBanning(null)}
           onBan={(name, why) => {
             setBanning(null);
+            setAdding("");
             void run("ban", name, why);
           }}
         />
