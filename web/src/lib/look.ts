@@ -27,7 +27,9 @@ const PREVIEW_DELAY_MS = 200;
 
 // the icon with the badge of the edits, drawn by the server; the version busts the cache after an upload
 export function iconUrl(state: LookState, values: Record<string, string>, version: string, world?: string, source?: string) {
-  const q = new URLSearchParams({ badge: values.badge ?? "", "badge-dot": values["badge-dot"] ?? "", "badge-corner": values["badge-corner"] ?? "", v: version });
+  // an empty badge-dot would read as off, a missing one keeps the saved value
+  const q = new URLSearchParams({ v: version });
+  for (const id of ["badge", "badge-dot", "badge-corner"]) if (values[id] !== undefined) q.set(id, values[id]);
   if (world) q.set("world", world);
   if (source) q.set("icon-source", source);
   return `/api/look/icon/${state}?${q}`;
