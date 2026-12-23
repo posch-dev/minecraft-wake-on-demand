@@ -210,7 +210,7 @@ public static class Packets
     }
 
     /// <summary>
-    /// Builds the login success packet. The strict-error byte exists only in protocols 766 to 767 and the session ID from 776, other versions reject them.
+    /// Builds the login success packet. The strict-error byte exists only in protocols 766 to 767, the session ID from 776 and the connection options byte from 778, other versions reject them.
     /// </summary>
     /// <param name="uuid">The player UUID as 16 bytes.</param>
     /// <param name="username">The player name.</param>
@@ -237,6 +237,11 @@ public static class Packets
             w.Write(uuid); // session id, any uuid does
         }
 
+        if (protocolVersion >= 778)
+        {
+            w.Write([(byte)0]); // options: no encryption, no compression
+        }
+
         return Wire.Frame(w.WrittenSpan);
     }
 
@@ -256,11 +261,11 @@ public static class Packets
     }
 
     /// <summary>
-    /// Builds the transfer packet with host and port. Valid only in the configuration state, protocol 766 and later.
+    /// Builds the transfer packet with host and port, plus an empty property list from protocol 778. Valid only in the configuration state, protocol 766 and later.
     /// </summary>
     /// <param name="host">The host the client reconnects to.</param>
     /// <param name="port">The port the client reconnects to.</param>
-    /// <param name="protocolVersion">The client protocol version, which selects the packet id.</param>
+    /// <param name="protocolVersion">The client protocol version, which selects the packet id and layout.</param>
     /// <returns>
     /// The complete packet frame, including the length prefix.
     /// </returns>
@@ -270,6 +275,11 @@ public static class Packets
         VarInt.Write(w, PacketIds.TransferId(protocolVersion));
         Wire.WriteString(w, host);
         VarInt.Write(w, port);
+        if (protocolVersion >= 778)
+        {
+            VarInt.Write(w, 0); // no properties
+        }
+
         return Wire.Frame(w.WrittenSpan);
     }
 

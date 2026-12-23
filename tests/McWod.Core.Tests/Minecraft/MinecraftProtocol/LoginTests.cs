@@ -113,6 +113,7 @@ public class LoginTests
     [InlineData(775, 0x0B)]
     [InlineData(776, 0x0B)]
     [InlineData(777, 0x0C)]
+    [InlineData(779, 0x0C)]
     public void TransferIdPerProtocol(int protocol, int expect)
     {
         Assert.Equal(ParseResult.Ok, Packets.TryReadId(Packets.Transfer("x", 1, protocol), out var id, out _));
@@ -128,6 +129,18 @@ public class LoginTests
         var raw = Packets.LoginSuccess(Uuid, "Notch", protocol);
         Assert.Equal(extra, raw.Length - Packets.LoginSuccess(Uuid, "Notch", 770).Length);
         Assert.Equal(extra == 0 ? [] : Uuid, raw[^extra..]);
+    }
+
+    [Theory]
+    [InlineData(777, false)]
+    [InlineData(778, true)]
+    [InlineData(779, true)]
+    public void OptionsAndPropertiesFrom778(int protocol, bool extra)
+    {
+        var login = Packets.LoginSuccess(Uuid, "Notch", protocol);
+        Assert.Equal(extra ? [.. Uuid, 0] : Uuid, login[^(extra ? 17 : 16)..]);
+        var transfer = Packets.Transfer("x", 1, protocol);
+        Assert.Equal(extra ? [1, (byte)'x', 1, 0] : [1, (byte)'x', 1], transfer[2..]);
     }
 
     [Theory]

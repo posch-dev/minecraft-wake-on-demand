@@ -69,6 +69,7 @@ public sealed class ProxyForwardTests : ProxyTestBase
     [InlineData(true, "mc.example.org", 766)]
     [InlineData(true, "mc.example.org", 776)]
     [InlineData(true, "mc.example.org", 777)]
+    [InlineData(true, "mc.example.org", 779)]
     public async Task TransferSendsClientAway(bool wan, string target, int protocol)
     {
         TransferOn = true;
@@ -130,7 +131,7 @@ public sealed class ProxyForwardTests : ProxyTestBase
 
     [Theory]
     [InlineData(765)]
-    [InlineData(778)]
+    [InlineData(780)]
     public async Task TransferOutOfRangeClientIsProxied(int protocol)
     {
         TransferOn = true;

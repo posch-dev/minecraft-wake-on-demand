@@ -18,9 +18,9 @@ namespace McWod.Gate.Proxy;
 /// <param name="log">Logger for forwards, transfers and failed dials.</param>
 internal sealed partial class Forwarder(TransferConfig transfer, LocalNetworks local, ProxyEvents events, ILogger log)
 {
-    // 1.20.5..26.3; newer releases proxy until ids are checked, mojang shifts them
+    // 1.20.5..26.4.1; newer releases proxy until ids are checked, mojang shifts them
     private const int MinTransferProtocol = 766;
-    private const int MaxTransferProtocol = 777;
+    private const int MaxTransferProtocol = 779;
 
     // server really there before we send anyone off
     private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(2);
