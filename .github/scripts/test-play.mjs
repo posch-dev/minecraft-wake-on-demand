@@ -149,6 +149,15 @@ step("ALL GOOD");
 process.exit(0);
 
 async function extended() {
+  step("update from the last release keeps world and login");
+  run("systemctl", "stop", "mcwod");
+  run("install", "-m", "755", process.env.NEW_BINARY, "/opt/mcwod/mcwod");
+  run("install", "-o", "serverpc", "-g", "serverpc", "-m", "755", "mcwod-wrapper.sh", "/home/serverpc/mcwod/mcwod-wrapper.sh");
+  run("systemctl", "start", "mcwod");
+  csrf = await until("web UI after the update", 60, async () => (await api("GET", "/auth")).csrf);
+  const kept = await until("worlds after the update", 60, async () => (await api("GET", "/worlds")).worlds);
+  if (!kept.some((w) => w.name === "ci" && w.selected)) throw new Error("world after the update: " + JSON.stringify(kept));
+
   step("settings, plugin and datapack for the world");
   await post("/server/save", { world: "ci", values: { difficulty: "hard" } });
   await post("/worlds/addons/add", { world: "ci", slug: "chunky" });
@@ -213,10 +222,16 @@ async function extended() {
   await post("/worlds/use", { name: "ci" });
   await post("/worlds/delete", { name: "second" });
 
-  step("transfer sends the player straight to the server PC");
+  step("rename, transfer sends the player straight to the server PC");
   await post("/mcwod/save", { values: { "transfer-host": nic.address, "transfer-port": "25565", idle: "1" } });
   await post("/server/save", { world: "ci", values: { "accepts-transfers": "true" } });
+  await post("/worlds/rename", { name: "ci", to: "renamed" });
   await wake();
+
+  step("the renamed world is the same one, with its plugin and settings");
+  await expect("block after the rename", "passed", block);
+  await expect("plugin after the rename", "chunky", () => rcon("plugins"));
+  await expect("difficulty after the rename", "hard", () => rcon("difficulty"));
   const target = await new Promise((resolve, reject) => {
     const client = mc.createClient({ host: "127.0.0.1", port, username: "TestBot", auth: "offline", version });
     client.once("transfer", (p) => (client.end(), resolve(`${p.host}:${p.port}`)));
@@ -234,5 +249,5 @@ async function extended() {
   execFileSync("script", ["-qec", "/opt/mcwod/mcwod uninstall", "/dev/null"], { input: "uninstall\n", stdio: ["pipe", "inherit", "inherit"], timeout: 180000 });
   const left = run("sh", "-c", "ls -d /opt/mcwod /var/lib/mcwod /etc/systemd/system/mcwod.service 2>/dev/null; grep -c mcwod /home/serverpc/.ssh/authorized_keys || true").trim();
   if (left && left !== "0") throw new Error("uninstall left: " + left);
-  run("sh", "-c", "ls /home/serverpc/mcwod/world-backups/ci-*.tar.gz");
+  run("sh", "-c", "ls /home/serverpc/mcwod/world-backups/renamed-*.tar.gz");
 }

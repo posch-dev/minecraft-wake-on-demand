@@ -27,9 +27,20 @@ mkdir -p /run/sshd /etc/ssh/sshd_config.d
 echo "PasswordAuthentication yes" > /etc/ssh/sshd_config.d/00-test.conf
 systemctl restart ssh
 
-sh "$REPO_ROOT/deploy/install.sh" --system --binary "$BINARY"
-
 BOT_DIR="$(mktemp -d)"
+FIRST="$BINARY"
+if [ "${2:-}" = extended ]; then
+    # starts as the last release, test-play.mjs puts the new files in: an update must keep everything
+    FIRST="$BOT_DIR/mcwod-released"
+    curl -fsSL -o "$FIRST" https://github.com/posch-dev/minecraft-wake-on-demand/releases/latest/download/mcwod_linux_x64
+    chmod +x "$FIRST"
+    VERSION="$("$BINARY" version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)"
+    sed "s/^version=0\.0\.0$/version=$VERSION/" "$REPO_ROOT/server/mcwod-wrapper.sh" > "$BOT_DIR/mcwod-wrapper.sh"
+fi
+export NEW_BINARY="$BINARY"
+
+sh "$REPO_ROOT/deploy/install.sh" --system --binary "$FIRST"
+
 cp "$REPO_ROOT/.github/scripts/test-play.mjs" "$BOT_DIR/"
 npm install --silent --no-audit --no-fund --prefix "$BOT_DIR" mineflayer@4.39.1
 cd "$BOT_DIR"

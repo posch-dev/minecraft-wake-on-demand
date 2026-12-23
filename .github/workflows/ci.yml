@@ -142,7 +142,7 @@ jobs:
           sudo CI=true .github/scripts/test-install.sh "$PWD/artifacts/mcwod"
 
   # real service, real Minecraft in Docker, a bot wakes it and plays
-  # basic: wake, join, sleep; extended: also mods, backups, worlds, transfer and uninstall
+  # basic: wake, join, sleep; extended: update from the last release, then also mods, backups, worlds, rename, transfer and uninstall
   play:
     needs: publish
     runs-on: ubuntu-latest
