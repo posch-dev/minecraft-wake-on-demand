@@ -24,6 +24,7 @@ public sealed partial class SshNetRunner : ISshRunner
     private readonly string _host;
     private readonly int _port;
     private readonly ILogger<SshNetRunner> _log;
+    private readonly SharedConnection<SshClient> _shared;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SshNetRunner"/> class. Takes the SSH settings and the host to connect to.
@@ -38,6 +39,7 @@ public sealed partial class SshNetRunner : ISshRunner
         _host = host;
         _log = log;
         _port = port ?? cfg.Port;
+        _shared = new SharedConnection<SshClient>(t => Open(t, CancellationToken.None), c => c.IsConnected, TimeProvider.System);
     }
 
     /// <summary>
@@ -66,7 +68,7 @@ public sealed partial class SshNetRunner : ISshRunner
 
     /// <inheritdoc/>
     public Task<SshResult> RunAsync(string command, TimeSpan timeout, CancellationToken ct = default) =>
-        Task.Run(() => Noted(command, () => With(timeout, c => Exec(c, command, timeout), ct)), ct);
+        Task.Run(() => Noted(command, () => Shared(command, timeout, ct)), ct);
 
     /// <inheritdoc/>
     public Task<SshResult> PipeAsync(string command, Stream input, TimeSpan timeout, CancellationToken ct = default) =>
@@ -78,7 +80,20 @@ public sealed partial class SshNetRunner : ISshRunner
 
     /// <inheritdoc/>
     public Task<SshResult> StreamAsync(string command, Action<string> line, CancellationToken ct = default) =>
-        Task.Run(() => Noted(command, () => With(Timeout.InfiniteTimeSpan, c => Stream(c, command, line), ct)), ct);
+        Task.Run(
+            () =>
+            {
+                try
+                {
+                    return Noted(command, () => With(Timeout.InfiniteTimeSpan, c => Stream(c, command, line), ct));
+                }
+                finally
+                {
+                    // an uninstall takes the key away, the next command has to log in again to notice
+                    _shared.Drop();
+                }
+            },
+            ct);
 
     /// <summary>
     /// Known_hosts check, logs learned keys and keys taken unchecked (strict_host_key: no).
@@ -124,11 +139,11 @@ public sealed partial class SshNetRunner : ISshRunner
         return SshKey.Load(path);
     }
 
-    private static SshResult Exec(SshClient client, string command, TimeSpan timeout)
+    private static async Task<SshResult> ExecAsync(SshClient client, string command, TimeSpan timeout, CancellationToken ct)
     {
         using var cmd = client.CreateCommand(command);
         cmd.CommandTimeout = timeout;
-        cmd.Execute();
+        await cmd.ExecuteAsync(ct).ConfigureAwait(false);
         return new SshResult(cmd.ExitStatus ?? -1, (cmd.Result + cmd.Error).Trim());
     }
 
@@ -194,6 +209,9 @@ public sealed partial class SshNetRunner : ISshRunner
         return total;
     }
 
+    private static bool IsTrouble(Exception e) =>
+        e is SshException or System.Net.Sockets.SocketException or ObjectDisposedException or IOException or TimeoutException;
+
     private static void Login(SshClient client, CancellationToken ct)
     {
         Logins.Wait(ct);
@@ -224,15 +242,42 @@ public sealed partial class SshNetRunner : ISshRunner
         }
     }
 
-    // connect with key + host key check, run body, map errors
+    // one login for all short commands, see SharedConnection
+    private SshResult Shared(string command, TimeSpan timeout, CancellationToken ct) =>
+        Mapped(() => _shared.UseAsync(timeout, c => ExecAsync(c, command, timeout, ct), ct).GetAwaiter().GetResult(), ct);
+
+    // own connection, cancel drops it
     private SshResult With(TimeSpan timeout, Func<SshClient, SshResult> body, CancellationToken ct)
+    {
+        using var client = Open(timeout, ct);
+        using var reg = ct.Register(client.Dispose);
+        return Mapped(() => body(client), ct);
+    }
+
+    private SshResult Mapped(Func<SshResult> run, CancellationToken ct)
+    {
+        try
+        {
+            return run();
+        }
+        catch (Exception e) when (IsTrouble(e))
+        {
+            ct.ThrowIfCancellationRequested();
+            throw Failed(e);
+        }
+    }
+
+    private SshFailedException Failed(Exception e) => new($"SSH to {_host}:{_port} failed: {e.Message}", e);
+
+    // connect with key + host key check, map errors
+    private SshClient Open(TimeSpan timeout, CancellationToken ct)
     {
         using var key = LoadKey(ResolvePath(_cfg.KeyPath, SshKey.DefaultName));
         var knownHosts = ResolvePath(_cfg.KnownHosts, "known_hosts");
         var info = new ConnectionInfo(_host, _port, _cfg.User, new PrivateKeyAuthenticationMethod(_cfg.User, key)) { Timeout = timeout == Timeout.InfiniteTimeSpan || timeout > Connect ? Connect : timeout };
 
         // without it a dead server PC is never noticed while a command is silent
-        using var client = new SshClient(info) { KeepAliveInterval = Connect };
+        var client = new SshClient(info) { KeepAliveInterval = Connect };
 
         SshFailedException? hostKeyError = null;
         client.HostKeyReceived += (_, e) =>
@@ -252,12 +297,18 @@ public sealed partial class SshNetRunner : ISshRunner
         try
         {
             Login(client, ct);
-            return body(client);
+            return client;
         }
-        catch (Exception e) when (e is SshException or System.Net.Sockets.SocketException or ObjectDisposedException or IOException)
+        catch (Exception e)
         {
+            client.Dispose();
+            if (!IsTrouble(e))
+            {
+                throw;
+            }
+
             ct.ThrowIfCancellationRequested();
-            throw hostKeyError ?? new SshFailedException($"SSH to {_host}:{_port} failed: {e.Message}", e);
+            throw hostKeyError ?? Failed(e);
         }
     }
 }
