@@ -1,0 +1,169 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # release.yml calls this with the tag version, artifacts stay in the caller's run
+  workflow_call:
+    inputs:
+      version:
+        description: version stamped into the binary, empty for ci builds
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Web build
+        working-directory: web
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: web-dist
+          path: web/dist
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build -c Release -warnaserror
+
+      - name: Test
+        # a test that hangs for 2 minutes ends the run and is named in the log
+        run: dotnet test -c Release --no-build --blame-hang --blame-hang-timeout 2m --blame-hang-dump-type none
+
+      - name: Third-party notices
+        run: |
+          npm ci --prefix web
+          python3 build/notices.py THIRD-PARTY-NOTICES.txt
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: notices
+          path: THIRD-PARTY-NOTICES.txt
+
+  # Pi Zero is armhf, so a broken arm AOT build has to fail here.
+  publish:
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [linux-arm, linux-arm64, linux-x64]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: web-dist
+          path: web/dist
+
+      # cross toolchain runs in docker, see the script
+      - name: NativeAOT publish
+        env:
+          WEB_PREBUILT: "1"
+          VERSION: ${{ inputs.version }}
+        # tag v1.2.3 -> version 1.2.3, NuGet refuses the v
+        run: VERSION="${VERSION#v}" build/publish-arm.sh ${{ matrix.rid }}
+
+      - name: Binary is for the right cpu
+        run: |
+          set -eu
+          file "artifacts/${{ matrix.rid }}/mcwod"
+          case "${{ matrix.rid }}" in
+            linux-arm) file "artifacts/${{ matrix.rid }}/mcwod" | grep -q "ARM," ;;
+            linux-arm64) file "artifacts/${{ matrix.rid }}/mcwod" | grep -q "aarch64" ;;
+            linux-x64) file "artifacts/${{ matrix.rid }}/mcwod" | grep -q "x86-64" ;;
+          esac
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.rid }}
+          path: artifacts/${{ matrix.rid }}/mcwod
+
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # preinstalled on ubuntu runners; off: a && b || die, and $1 in single quotes for sh -c
+      - name: ShellCheck
+        run: shellcheck -e SC2015,SC2016 build/*.sh server/*.sh deploy/*.sh .github/scripts/*.sh
+
+  # install.sh + mcwod install against a fake release, with the real x64 binary
+  install:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: linux-x64
+          path: artifacts
+
+      - name: Test install.sh
+        run: |
+          chmod +x artifacts/mcwod
+          sudo CI=true .github/scripts/test-install.sh "$PWD/artifacts/mcwod"
+
+  # real service, real Minecraft in Docker, a bot wakes it and plays
+  # basic: wake, join, sleep; extended: also mods, backups, worlds, transfer and uninstall
+  play:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [basic, extended]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: linux-x64
+          path: artifacts
+
+      - name: Install and play
+        run: |
+          chmod +x artifacts/mcwod
+          sudo env "PATH=$PATH" CI=true bash .github/scripts/test-play.sh artifacts/mcwod ${{ matrix.mode }}

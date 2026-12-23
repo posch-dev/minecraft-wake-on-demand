@@ -1,0 +1,95 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  # tests, web build and all three binaries; tag v1.2.3 -> mcwod version 1.2.3, mcwod update compares against it
+  ci:
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ github.ref_name }}
+
+  # asset names are what deploy/install.sh downloads: mcwod_linux_<arm|arm64|x64>, docker-compose.example.yml, mcwod-helper.sh, checksums.txt
+  # mcwod-wrapper.sh and server-docker-compose.yml: the wrapper's self-update on the server PC downloads them
+  release:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: linux-*
+          path: artifacts
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: notices
+          path: artifacts/notices
+
+      - name: Name assets, checksums
+        run: |
+          set -eu
+          mkdir dist
+          for rid in linux-arm linux-arm64 linux-x64; do
+            cp "artifacts/$rid/mcwod" "dist/mcwod_linux_${rid#linux-}"
+          done
+          # compose example and helper: install.sh --docker downloads them, the helper renews itself from them; checksum like the binaries
+          cp docker-compose.example.yml deploy/mcwod-helper.sh dist/
+          cp LICENSE artifacts/notices/THIRD-PARTY-NOTICES.txt dist/
+          # same version stamp as SshSetup.Wrapper puts into the embedded copy, so both are the same bytes
+          sed "s/^version=0\.0\.0$/version=${GITHUB_REF_NAME#v}/" server/mcwod-wrapper.sh > dist/mcwod-wrapper.sh
+          grep -qx "version=${GITHUB_REF_NAME#v}" dist/mcwod-wrapper.sh
+          cp server/docker-compose.yml dist/server-docker-compose.yml
+          cd dist && sha256sum mcwod_linux_* docker-compose.example.yml mcwod-helper.sh mcwod-wrapper.sh server-docker-compose.yml > checksums.txt
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          # the section of this version in the changelog
+          awk -v v="${GITHUB_REF_NAME#v}" '/^## / { on = $2 == v; next } on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file notes.md
+
+  # multi-arch image of the same binaries, see Dockerfile
+  image:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: linux-*
+          path: artifacts
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: notices
+          path: artifacts/notices
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and push
+        run: |
+          set -eu
+          img="ghcr.io/${GITHUB_REPOSITORY}"
+          build/image.sh --push -t "$img:${GITHUB_REF_NAME#v}" -t "$img:latest"

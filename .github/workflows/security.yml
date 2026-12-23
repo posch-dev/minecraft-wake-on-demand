@@ -1,0 +1,28 @@
+name: security
+
+on:
+  # SSH.NET and YamlDotNet are compiled into the binary, so a new advisory
+  # has to show up without waiting for a commit.
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nuget-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      # the cli always exits 0, so fail on its output
+      - name: Vulnerable packages
+        run: |
+          set -eu
+          dotnet list McWod.slnx package --vulnerable --include-transitive | tee audit.txt
+          if grep -q "has the following vulnerable packages" audit.txt; then exit 1; fi
