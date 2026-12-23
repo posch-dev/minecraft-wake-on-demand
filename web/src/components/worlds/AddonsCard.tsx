@@ -36,7 +36,7 @@ export function AddonsCard({ world, locks, refreshKey }: { world: World; locks: 
 
   const jars = list.data ?? [];
   return (
-    <Card title="Plugins and mods">
+    <Card title="Plugins & Mods">
       <div className="flex flex-col gap-3">
         <Notice say={say} />
         {changed && <p className="text-sm font-bold text-amber">Active after the next start.</p>}

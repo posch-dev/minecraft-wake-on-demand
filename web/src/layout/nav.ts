@@ -12,7 +12,7 @@ export const nav: NavItem[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "game-settings", label: "Game settings", icon: Gamepad2, scope: "world" },
   { id: "datapacks", label: "Datapacks", icon: Package, scope: "world" },
-  { id: "addons", label: "Add-ons", icon: Puzzle, scope: "world" },
+  { id: "addons", label: "Plugins & Mods", icon: Puzzle, scope: "world" },
   { id: "look", label: "Look", icon: Image, scope: "world" },
   { id: "world", label: "World", icon: Globe, scope: "world" },
   { id: "players", label: "Players", icon: Users, scope: "server" },
